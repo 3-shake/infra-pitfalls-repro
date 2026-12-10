@@ -1,0 +1,14 @@
+# Access key that make up creates in Floci
+.floci/
+
+# Terraform
+.terraform/
+.terraform.d/
+*.tfstate
+*.tfstate.*
+
+# Output of make verify
+.logs/
+
+# kubeconfig of the EKS cluster on Floci
+.kube/

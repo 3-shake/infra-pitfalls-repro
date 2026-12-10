@@ -1,0 +1,3 @@
+# No strategy here, so the API server fills in RollingUpdate and its
+# rollingUpdate defaults. No field manager owns those defaults.
+strategy: {}

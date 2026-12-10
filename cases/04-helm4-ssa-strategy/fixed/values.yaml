@@ -1,0 +1,4 @@
+# Same values as broken/. The fix is strategy-patch.json, applied with
+# kubectl patch before this upgrade.
+strategy:
+  type: Recreate

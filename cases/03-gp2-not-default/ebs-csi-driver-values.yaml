@@ -1,0 +1,8 @@
+# Values for the aws-ebs-csi-driver chart on Floci. The node has no
+# instance metadata service, so the driver reads the instance ID and the
+# zone from the Kubernetes node.
+controller:
+  region: us-east-1
+  replicaCount: 1
+node:
+  metadataSources: kubernetes

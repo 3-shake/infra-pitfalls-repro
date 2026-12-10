@@ -1,0 +1,3 @@
+# Switch to Recreate, as the training did for a Deployment with an RWO volume.
+strategy:
+  type: Recreate

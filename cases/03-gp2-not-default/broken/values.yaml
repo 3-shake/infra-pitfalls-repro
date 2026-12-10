@@ -1,0 +1,2 @@
+# No StorageClass is named, so both volumes rely on a default StorageClass.
+{}

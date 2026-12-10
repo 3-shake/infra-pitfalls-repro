@@ -1,0 +1,23 @@
+[tools]
+terraform = "1.15.8"
+awscli = "2.43.3"
+kubectl = "1.36.3"
+helm = "4.2.4"
+
+# Point the AWS CLI and Terraform at Floci, never at a real account.
+# `make up` writes the access key into .floci/.
+[env]
+AWS_ENDPOINT_URL = "http://127.0.0.1:4566"
+AWS_SHARED_CREDENTIALS_FILE = "{{config_root}}/.floci/credentials"
+AWS_CONFIG_FILE = "/dev/null"
+AWS_REGION = "us-east-1"
+AWS_DEFAULT_REGION = "us-east-1"
+AWS_EC2_METADATA_DISABLED = "true"
+TF_PLUGIN_CACHE_DIR = "{{config_root}}/.terraform.d/plugin-cache"
+# kubectl and helm only see the EKS cluster that `make up` creates on Floci.
+KUBECONFIG = "{{config_root}}/.kube/config"
+AWS_PROFILE = false
+AWS_ACCESS_KEY_ID = false
+AWS_SECRET_ACCESS_KEY = false
+AWS_SESSION_TOKEN = false
+AWS_CA_BUNDLE = false

@@ -1,0 +1,8 @@
+# Name the StorageClass for both volumes. The cluster has no default one.
+persistence:
+  storageClass: gp2
+
+mariadb:
+  primary:
+    persistence:
+      storageClass: gp2

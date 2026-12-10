@@ -1,0 +1,4 @@
+apiVersion: v2
+name: strategy-demo
+description: One Deployment whose strategy comes from values
+version: 0.1.0
