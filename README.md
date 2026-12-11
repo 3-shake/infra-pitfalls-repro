@@ -93,11 +93,11 @@ make down                     # 両方を止める
 
 - バージョン
   - Floci 2.6.0（EKS 1.36, k3s v1.36.0+k3s1）
-  - Terraform 1.15.8
+  - Terraform 1.17.3
   - AWS provider 6.64.0
-  - AWS CLI 2.43.3
-  - kubectl 1.36.3
-  - Helm 4.2.4（04 では比較のために Helm 3.22.1 も使います）
+  - AWS CLI 2.43.7
+  - kubectl 1.36.8
+  - Helm 4.3.3（04 では比較のために Helm 3.22.2 も使います）
 - マシン
   - macOS (Apple Silicon)
   - Docker is Colima

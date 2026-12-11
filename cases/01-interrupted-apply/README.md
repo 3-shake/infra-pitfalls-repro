@@ -54,8 +54,8 @@ make verify CASE=01-interrupted-apply
   - [Backend Type: s3（`use_lockfile`）](https://developer.hashicorp.com/terraform/language/backend/s3)
   - [Command: force-unlock](https://developer.hashicorp.com/terraform/cli/commands/force-unlock)
   - [Import existing resources（`import` ブロック）](https://developer.hashicorp.com/terraform/language/import)
-  - [途中の state の保存間隔の既定値は 20 秒（`internal/command/meta.go`）](https://github.com/hashicorp/terraform/blob/v1.15.8/internal/command/meta.go#L734-L753)
-  - [途中の state を保存する処理（`internal/backend/local/hook_state.go`）](https://github.com/hashicorp/terraform/blob/v1.15.8/internal/backend/local/hook_state.go#L42-L72)
+  - [途中の state の保存間隔の既定値は 20 秒（`internal/command/meta.go`）](https://github.com/hashicorp/terraform/blob/v1.17.3/internal/command/meta.go#L744-L763)
+  - [途中の state を保存する処理（`internal/backend/local/hook_state.go`）](https://github.com/hashicorp/terraform/blob/v1.17.3/internal/backend/local/hook_state.go#L42-L72)
 - AWS
   - [AWS WAF API Reference: CreateIPSet（`WAFDuplicateItemException`）](https://docs.aws.amazon.com/waf/latest/APIReference/API_CreateIPSet.html)
 - AWS provider

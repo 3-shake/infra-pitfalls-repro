@@ -6,7 +6,7 @@ source "$(dirname "$0")/../../scripts/lib.sh"
 
 NS=strategy
 CHART="$CASE_DIR/chart"
-HELM3=(mise exec helm@3.22.1 -- helm)
+HELM3=(mise exec helm@3.22.2 -- helm)
 
 strategy_of() {
   kubectl get deployment "$1" -n "$NS" -o jsonpath='{.spec.strategy}'

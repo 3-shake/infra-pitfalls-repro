@@ -11,7 +11,7 @@
   - Helm 3 は three-way strategic merge patch で更新します。Deployment の strategy には `retainKeys` が付いていて、`rollingUpdate` を消す指示が patch に入るので通ります
 - このケースの構成
   - 研修で使った chart ではなく、Deployment が 1 つだけの chart（`chart/`）で同じ状態を作ります
-  - 比べるため、Helm 3.22.1 でも同じ手順を流します
+  - 比べるため、Helm 3.22.2 でも同じ手順を流します
 
 ```console
 Error: UPGRADE FAILED: server-side apply failed for object strategy/demo apps/v1, Kind=Deployment: Deployment.apps "demo" is invalid: spec.strategy.rollingUpdate: Forbidden: may not be specified when strategy `type` is 'Recreate'
@@ -52,8 +52,8 @@ make verify CASE=04-helm4-ssa-strategy
 
 - Helm
   - [HIP-0023: Utilize Server-Side Apply for Helm 4（`--server-side` の既定値）](https://github.com/helm/community/blob/e0681c7e7cb4715b0b05a7e98e6594ddef26e7ac/hips/hip-0023.md?plain=1#L54-L58)
-  - [`install` の `--server-side` の既定値（v4.2.4）](https://github.com/helm/helm/blob/v4.2.4/pkg/cmd/install.go#L192)
-  - [`upgrade` の `--server-side` の既定値（v4.2.4）](https://github.com/helm/helm/blob/v4.2.4/pkg/cmd/upgrade.go#L282)
+  - [`install` の `--server-side` の既定値（v4.3.3）](https://github.com/helm/helm/blob/v4.3.3/pkg/cmd/install.go#L186)
+  - [`upgrade` の `--server-side` の既定値（v4.3.3）](https://github.com/helm/helm/blob/v4.3.3/pkg/cmd/upgrade.go#L292)
 - Kubernetes
   - [Server-Side Apply](https://kubernetes.io/docs/reference/using-api/server-side-apply/)
   - [Deployments（Strategy）](https://kubernetes.io/docs/concepts/workloads/controllers/deployment/)
