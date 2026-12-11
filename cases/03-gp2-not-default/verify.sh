@@ -16,7 +16,8 @@ install_wordpress() {
 }
 
 # The driver's controller calls EC2 on Floci. A pod reaches Floci at its
-# address on the Docker network, and Floci takes any access key.
+# address on the Docker network. Floci takes any access key, so the
+# secret holds the dummy pair test / test.
 install_driver() {
   local ip
   ip=$(docker inspect pitfalls-floci \

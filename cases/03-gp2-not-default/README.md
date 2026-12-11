@@ -3,22 +3,20 @@
 ## Problem
 
 - 起きたこと
-  - オンボーディング研修で、EKS のクラスターに WordPress（Bitnami の chart）を入れると、Pod が `Pending` のまま進まなかった
-  - PVC が 2 つとも `Pending` で、`STORAGECLASS` の列が空だった。Pod のイベントは `pod has unbound immediate PersistentVolumeClaims` だった
+  - オンボーディング研修で、EKS のクラスターに WordPress（Bitnami の chart）を入れると、Pod が `Pending` のまま進みませんでした
+  - PVC が 2 つとも `Pending` で、`STORAGECLASS` の列が空でした。Pod のイベントは `pod has unbound immediate PersistentVolumeClaims` でした
 - 原因
-  - EKS は 1.30 から、新しく作るクラスターの `gp2` の StorageClass に既定の印（`storageclass.kubernetes.io/is-default-class`）を付けない。Kubernetes のバージョンの差ではなく、EKS の作り方が変わった
-  - chart の既定の values は StorageClass を指定しないので、PVC には既定の StorageClass が入る。既定が無いと、PVC はどの StorageClass にも結び付かない
-  - EBS CSI driver が入っていなかった。`gp2` を名前で指定しても、Volume を作るものがいないので PVC は `Pending` のまま残る
-  - 前の試行で StatefulSet が作った MariaDB の PVC が残っていた。values を直しても、残った PVC は StorageClass の無いまま使われる
+  - EKS は 1.30 から、新しく作るクラスターの `gp2` の StorageClass に既定の印（`storageclass.kubernetes.io/is-default-class`）を付けません。Kubernetes のバージョンの差ではなく、EKS の作り方が変わりました
+  - chart の既定の values は StorageClass を指定しないので、PVC には既定の StorageClass が入ります。既定が無いと、PVC はどの StorageClass にも結び付きません
+  - EBS CSI driver が入っていませんでした。`gp2` を名前で指定しても、Volume を作るものがいないので PVC は `Pending` のまま残ります
+  - 前の試行で StatefulSet が作った MariaDB の PVC が残っていました。values を直しても、残った PVC は StorageClass の無いまま使われます
 - このケースの構成
-  - Floci の EKS のクラスターには StorageClass が無い。そこに EKS 1.30 以降と同じ形の `gp2` を置く。provisioner は `kubernetes.io/aws-ebs` で、既定の印は無い
-  - EBS CSI driver は Helm の chart（2.69.0）で入れる。Floci は EBS のボリュームを、ノードのコンテナに loop デバイスとして付ける
-  - chart は Bitnami の WordPress 33.0.9。イメージの tag は chart の既定の `latest` で、バージョンは固定されない。そのため確かめるのは PVC が `Bound` になるところまでにした
+  - Floci の EKS のクラスターには StorageClass がありません。そこに EKS 1.30 以降と同じ形の `gp2` を置きます。provisioner は `kubernetes.io/aws-ebs` で、既定の印はありません
+  - EBS CSI driver は Helm の chart（2.69.0）で入れます。Floci は EBS のボリュームを、ノードのコンテナに loop デバイスとして付けます
+  - chart は Bitnami の WordPress 33.0.9 です。イメージの tag は chart の既定の `latest` で、バージョンは固定されません。そのため確かめるのは PVC が `Bound` になるところまでにしました
 - Floci で起こしたときの違い
-  - 研修では EKS のアドオンで driver を入れ、Pod Identity で権限を付けた。Floci のアドオンは記録だけで Pod を作らないので、Helm の chart で入れる
-  - Floci は EC2 の API をどのキーでも通すので、driver には `test` のキーを Secret で渡す。driver の向け先は `AWS_ENDPOINT_URL` で Floci にする
-
-console log:
+  - 研修では EKS のアドオンで driver を入れ、Pod Identity で権限を付けました。Floci のアドオンは記録だけで Pod を作らないので、Helm の chart で入れます
+  - Floci は EC2 の API をどのキーでも通すので、driver には `test` のキーを Secret で渡します。driver の向け先は `AWS_ENDPOINT_URL` で Floci にします
 
 ```console
 $ kubectl get pvc -n wordpress
@@ -33,9 +31,7 @@ data-wordpress-mariadb-0   no persistent volumes available for this claim and no
 wordpress                  no persistent volumes available for this claim and no storage class is set
 ```
 
-values で `gp2` を指定しても、driver が無いあいだは次のイベントで止まる。
-
-console log:
+values で `gp2` を指定しても、driver が無いあいだは次のイベントで止まります。
 
 ```console
 $ kubectl get events -n wordpress --field-selector reason=ExternalProvisioning \
@@ -46,17 +42,17 @@ wordpress   Waiting for a volume to be created either by the external provisione
 
 ## Solution
 
-- StorageClass を values で指定する
-  - WordPress と MariaDB の両方の `storageClass` に `gp2` を書く
-- EBS CSI driver を入れる
-  - driver が入ると、`gp2` を指定した WordPress の PVC は `Bound` になる
-  - 実物の EKS では EKS のアドオンで入れ、driver 専用の IAM ロールを Pod Identity で関連付ける
-- 残った PVC を消してから入れ直す
-  - `helm uninstall` は、StatefulSet が作った MariaDB の PVC を消さない。残したまま入れ直すと、MariaDB の PVC は StorageClass の無いまま `Pending` に残る
-  - PVC を消してから `helm install` すると、2 つとも `gp2` で `Bound` になる
+- StorageClass を values で指定します
+  - WordPress と MariaDB の両方の `storageClass` に `gp2` を書きます
+- EBS CSI driver を入れます
+  - driver が入ると、`gp2` を指定した WordPress の PVC は `Bound` になります
+  - 実物の EKS では EKS のアドオンで入れ、driver 専用の IAM ロールを Pod Identity で関連付けます
+- 残った PVC を消してから入れ直します
+  - `helm uninstall` は、StatefulSet が作った MariaDB の PVC を消しません。残したまま入れ直すと、MariaDB の PVC は StorageClass の無いまま `Pending` に残ります
+  - PVC を消してから `helm install` すると、2 つとも `gp2` で `Bound` になります
 - 別の方法
-  - Kubernetes 1.28 以降では、あとから `gp2` に既定の印を付けると、`Pending` の PVC にも `gp2` が入る。このケースの環境（1.36）で一度試した
-  - 実物の EKS では EBS CSI driver のアドオン（1.31.0 以降）の `defaultStorageClass.enabled` で既定の StorageClass を作れる
+  - Kubernetes 1.28 以降では、あとから `gp2` に既定の印を付けると、`Pending` の PVC にも `gp2` が入ります。このケースの環境（1.36）で一度試しました
+  - 実物の EKS では EBS CSI driver のアドオン（1.31.0 以降）の `defaultStorageClass.enabled` で既定の StorageClass を作れます
 
 `fixed/values.yaml`:
 
@@ -69,8 +65,6 @@ mariadb:
     persistence:
       storageClass: gp2
 ```
-
-command:
 
 ```bash
 FLOCI_IP=$(docker inspect pitfalls-floci \
@@ -90,8 +84,6 @@ mise exec -- helm install wordpress oci://registry-1.docker.io/bitnamicharts/wor
 ```
 
 ## How to Try
-
-command:
 
 ```bash
 make verify CASE=03-gp2-not-default

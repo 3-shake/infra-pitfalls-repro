@@ -3,17 +3,15 @@
 ## Problem
 
 - 起きたこと
-  - オンボーディング研修で、Helm で入れた Deployment の strategy を `Recreate` に変えて `helm upgrade` すると失敗した
+  - オンボーディング研修で、Helm で入れた Deployment の strategy を `Recreate` に変えて `helm upgrade` すると失敗しました
 - 原因
-  - Helm 4 は `install` で Server-Side Apply（SSA）を既定で使い、そのリリースの `upgrade` も SSA で送る
-  - strategy を書かずに入れると、API サーバーが `type: RollingUpdate` と `rollingUpdate` の既定値を埋める。この `rollingUpdate` を持つ field manager はいない
-  - SSA はどの field manager も持たないフィールドを消さない。`type: Recreate` だけを送ると `rollingUpdate` が残り、API サーバーの検証で拒否される
-  - Helm 3 は three-way strategic merge patch で更新する。Deployment の strategy には `retainKeys` が付いていて、`rollingUpdate` を消す指示が patch に入るので通る
+  - Helm 4 は `install` で Server-Side Apply（SSA）を既定で使い、そのリリースの `upgrade` も SSA で送ります
+  - strategy を書かずに入れると、API サーバーが `type: RollingUpdate` と `rollingUpdate` の既定値を埋めます。この `rollingUpdate` を持つ field manager はいません
+  - SSA はどの field manager も持たないフィールドを消しません。`type: Recreate` だけを送ると `rollingUpdate` が残り、API サーバーの検証で拒否されます
+  - Helm 3 は three-way strategic merge patch で更新します。Deployment の strategy には `retainKeys` が付いていて、`rollingUpdate` を消す指示が patch に入るので通ります
 - このケースの構成
-  - 研修で使った chart ではなく、Deployment が 1 つだけの chart（`chart/`）で同じ状態を作る
-  - 比べるため、Helm 3.22.1 でも同じ手順を流す
-
-console log:
+  - 研修で使った chart ではなく、Deployment が 1 つだけの chart（`chart/`）で同じ状態を作ります
+  - 比べるため、Helm 3.22.1 でも同じ手順を流します
 
 ```console
 Error: UPGRADE FAILED: server-side apply failed for object strategy/demo apps/v1, Kind=Deployment: Deployment.apps "demo" is invalid: spec.strategy.rollingUpdate: Forbidden: may not be specified when strategy `type` is 'Recreate'
@@ -21,12 +19,12 @@ Error: UPGRADE FAILED: server-side apply failed for object strategy/demo apps/v1
 
 ## Solution
 
-- `type` の変更と `rollingUpdate` の削除を 1 回の patch にまとめる
-  - `kubectl patch` に `fixed/strategy-patch.json` を渡す。strategy は Pod テンプレートの外なので、Pod は作り直されない
-  - そのあとの Helm 4 の `helm upgrade` は通る
+- `type` の変更と `rollingUpdate` の削除を 1 回の patch にまとめます
+  - `kubectl patch` に `fixed/strategy-patch.json` を渡します。strategy は Pod テンプレートの外なので、Pod は作り直されません
+  - そのあとの Helm 4 の `helm upgrade` は通ります
 - 別の方法
-  - `helm upgrade --server-side=false` でも、Helm 3 と同じ three-way strategic merge patch で送るので通る
-  - 最初から `Recreate` で入れた Deployment には `rollingUpdate` の既定値が付かないので、この手当ては要らない
+  - `helm upgrade --server-side=false` でも、Helm 3 と同じ three-way strategic merge patch で送るので通ります
+  - 最初から `Recreate` で入れた Deployment には `rollingUpdate` の既定値が付かないので、この手当ては要りません
 
 `fixed/strategy-patch.json`:
 
@@ -37,8 +35,6 @@ Error: UPGRADE FAILED: server-side apply failed for object strategy/demo apps/v1
 ]
 ```
 
-command:
-
 ```bash
 mise exec -- kubectl patch deployment demo -n strategy --type=json \
   --patch-file cases/04-helm4-ssa-strategy/fixed/strategy-patch.json
@@ -47,8 +43,6 @@ mise exec -- helm upgrade demo cases/04-helm4-ssa-strategy/chart -n strategy \
 ```
 
 ## How to Try
-
-command:
 
 ```bash
 make verify CASE=04-helm4-ssa-strategy

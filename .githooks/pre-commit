@@ -1,0 +1,13 @@
+#!/usr/bin/env bash
+# Scan the staged changes for secrets before every commit.
+# Turn it on once with: make hooks
+set -euo pipefail
+
+cd "$(git rev-parse --show-toplevel)"
+# A commit from an editor may not have mise on its PATH.
+PATH="$HOME/.local/bin:/opt/homebrew/bin:/usr/local/bin:$PATH"
+if ! command -v mise >/dev/null 2>&1; then
+  echo "pre-commit: mise is not found, so the secret scan cannot run." >&2
+  exit 1
+fi
+exec mise exec -- gitleaks git --pre-commit --staged --redact --no-banner

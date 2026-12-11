@@ -3,18 +3,16 @@
 ## Problem
 
 - 起きたこと
-  - オンボーディング研修で、28 分を超える `apply` が終わる前に落ちた
-  - 次の `plan` はロックを取れずに止まった
-  - ロックを外して `apply` し直すと、すでにあるリソースを作ろうとして失敗した
+  - オンボーディング研修で、28 分を超える `apply` が終わる前に落ちました
+  - 次の `plan` はロックを取れずに止まりました
+  - ロックを外して `apply` し直すと、すでにあるリソースを作ろうとして失敗しました
 - 原因
-  - S3 backend の `use_lockfile` は S3 に `.tflock` を置いてロックする。強制終了されると、ロックを外す処理が走らない
-  - Terraform は `apply` の途中の state を 20 秒以上の間隔で backend に保存する。保存の前に止まると、AWS に作られたリソースが state に残らない
-  - Terraform は state に無いリソースを次の `apply` でもう一度作ろうとする。WAF の IP セットは同じ名前で作れないので断られる
+  - S3 backend の `use_lockfile` は S3 に `.tflock` を置いてロックします。強制終了されると、ロックを外す処理が走りません
+  - Terraform は `apply` の途中の state を 20 秒以上の間隔で backend に保存します。保存の前に止まると、AWS に作られたリソースが state に残りません
+  - Terraform は state に無いリソースを次の `apply` でもう一度作ろうとします。WAF の IP セットは同じ名前で作れないので断られます
 - このケースの構成
-  - WAF の IP セットと、30 秒眠るだけの `terraform_data` を同時に作る。`terraform_data` は研修の長い `apply` の代わり
-  - IP セットができた時点で、`apply` を `kill -9` で止める
-
-console log:
+  - WAF の IP セットと、30 秒眠るだけの `terraform_data` を同時に作ります。`terraform_data` は研修の長い `apply` の代わりです
+  - IP セットができた時点で、`apply` を `kill -9` で止めます
 
 ```console
 Error: Error acquiring the state lock
@@ -23,32 +21,28 @@ Error: creating WAFv2 IPSet (pitfalls-allowlist): operation error WAFV2: CreateI
 ```
 
 - Floci で起こしたときの違い
-  - Terraform のエラーでは `WAFDuplicateItemException` の後ろのメッセージが空になる。AWS CLI で同じ要求を送ると `Duplicate IPSet name: pitfalls-allowlist` が返る
+  - Terraform のエラーでは `WAFDuplicateItemException` の後ろのメッセージが空になります。AWS CLI で同じ要求を送ると `Duplicate IPSet name: pitfalls-allowlist` が返ります
 
 ## Solution
 
-- ロックを外す
-  - ほかに `apply` が動いていないことを確かめてから、ロックの ID を指定して `terraform force-unlock` を打つ
-  - ID は `plan` のエラーにも、S3 の `.tflock` の中身にも出ている
-- state から漏れたリソースを取り込む
-  - `fixed/` は、`broken/` に `import.tf` を足した構成。`import` ブロックで IP セットを state に取り込む
-  - IP セットの ID は実行のたびに変わるので、変数 `ip_set_id` で渡す
-- 確かめる
-  - `apply` は `1 imported, 0 added, 0 changed` で終わり、次の `plan` は `No changes` になる
-
-command:
+- ロックを外します
+  - ほかに `apply` が動いていないことを確かめてから、ロックの ID を指定して `terraform force-unlock` を打ちます
+  - ID は `plan` のエラーにも、S3 の `.tflock` の中身にも出ています
+- state から漏れたリソースを取り込みます
+  - `fixed/` は、`broken/` に `import.tf` を足した構成です。`import` ブロックで IP セットを state に取り込みます
+  - IP セットの ID は実行のたびに変わるので、変数 `ip_set_id` で渡します
+- 確かめます
+  - `apply` は `1 imported, 0 added, 0 changed` で終わり、次の `plan` は `No changes` になります
 
 ```bash
 cd cases/01-interrupted-apply
-mise exec -- terraform -chdir=broken force-unlock -force <ロックの ID>
+mise exec -- terraform -chdir=broken force-unlock -force <LOCK_ID>
 ID=$(mise exec -- aws wafv2 list-ip-sets --scope REGIONAL \
   --query "IPSets[?Name=='pitfalls-allowlist'].Id" --output text)
 mise exec -- terraform -chdir=fixed apply -var "ip_set_id=$ID"
 ```
 
 ## How to Try
-
-command:
 
 ```bash
 make verify CASE=01-interrupted-apply

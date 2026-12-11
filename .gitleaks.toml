@@ -1,0 +1,37 @@
+# Rules for `make check-secrets` and the pre-commit hook. The default
+# gitleaks rules find keys and tokens. The rules below find what must
+# stay out of this public repository even when it is not a key.
+title = "infra-pitfalls-repro"
+
+[extend]
+useDefault = true
+
+# Floci's account is 000000000000. Any other 12-digit number may be a
+# real AWS account ID.
+[[rules]]
+id = "aws-account-id"
+description = "A 12-digit number that may be an AWS account ID"
+regex = '''\b[0-9]{12}\b'''
+
+  [[rules.allowlists]]
+  regexes = ['''^0{12}$''']
+
+[[rules]]
+id = "email-address"
+description = "An email address"
+regex = '''[A-Za-z0-9._%+-]+@[A-Za-z0-9-]+(\.[A-Za-z0-9-]+)*\.[A-Za-z]{2,}'''
+
+  [[rules.allowlists]]
+  regexes = ['''^git@github\.com$''']
+
+[[rules]]
+id = "home-directory"
+description = "A path under a user's home directory"
+regex = '''/(Users|home)/[A-Za-z0-9._-]+/'''
+
+# State, kubeconfig and the key that Floci issues are made by make up
+# and make verify. They are ignored, and must never be committed.
+[[rules]]
+id = "generated-file"
+description = "A Terraform state, a kubeconfig or a credentials file"
+path = '''(^|/)(\.floci|\.kube|\.logs)/|\.tfstate(\.|$)|(^|/)credentials$'''

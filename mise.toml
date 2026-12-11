@@ -3,9 +3,10 @@ terraform = "1.15.8"
 awscli = "2.43.3"
 kubectl = "1.36.3"
 helm = "4.2.4"
+gitleaks = "8.30.1"
 
 # Point the AWS CLI and Terraform at Floci, never at a real account.
-# `make up` writes the access key into .floci/.
+# `make up` writes a dummy access key that Floci issues into .floci/.
 [env]
 AWS_ENDPOINT_URL = "http://127.0.0.1:4566"
 AWS_SHARED_CREDENTIALS_FILE = "{{config_root}}/.floci/credentials"

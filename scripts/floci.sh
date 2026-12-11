@@ -11,8 +11,9 @@ NETWORK="pitfalls"
 PORT=4566
 CREDS="$ROOT/.floci/credentials"
 
-# aws_as_test <args...>: Floci takes any key for the AWS APIs, so the
-# public test pair is enough to make the real key.
+# aws_as_test <args...>: test / test is a dummy pair, not an AWS key.
+# Floci takes any key for its AWS APIs, so the pair is enough to ask
+# Floci for the key below.
 aws_as_test() {
   AWS_ACCESS_KEY_ID=test AWS_SECRET_ACCESS_KEY=test aws "$@"
 }
@@ -48,7 +49,8 @@ up() {
   [ -n "$ready" ] || { echo "Floci did not become healthy" >&2; exit 1; }
 
   # The EKS token webhook refuses the test pair, so kubectl needs a key
-  # that IAM knows. Use that key for every call.
+  # that Floci's IAM knows. Floci issues it and it works only on this
+  # Floci: it is not an AWS credential. Use that key for every call.
   local key secret account
   aws_as_test iam create-user --user-name pitfalls >/dev/null
   read -r key secret < <(aws_as_test iam create-access-key --user-name pitfalls \

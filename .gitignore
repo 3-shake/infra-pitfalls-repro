@@ -1,4 +1,4 @@
-# Access key that make up creates in Floci
+# Dummy access key that Floci issues in make up (not an AWS credential)
 .floci/
 
 # Terraform
